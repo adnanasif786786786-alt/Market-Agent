@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="MarketMind AI">
+  <!-- Maskable: every mark stays inside the 80% safe zone so a platform mask cannot clip it. -->
+  <rect width="512" height="512" fill="#0b0f16"/>
+  <g stroke-linecap="round" stroke-width="20" fill="none">
+    <g stroke="#2fbf71">
+      <path d="M166 350V218"/>
+      <path d="M226 318V176"/>
+    </g>
+    <g stroke="#5b8dff">
+      <path d="M286 296V162"/>
+      <path d="M346 266V146"/>
+    </g>
+  </g>
+  <path d="M140 382h232" stroke="#243049" stroke-width="13" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,41 @@
+/* m-market.css — live market, one-pair detail and the technical workbench. */
+
+body[data-page='market'] .table-wrap,
+body[data-page='pair'] .table-wrap,
+body[data-page='technical'] .table-wrap {
+  max-height: 32rem;
+  overflow-y: auto;
+}
+
+body[data-page='pair'] .chart {
+  height: 420px;
+}
+
+/* Session table: the active row stands out without colour alone. */
+body[data-page='market'] tbody tr:has(.p-yes) td:first-child {
+  font-weight: 600;
+}
+
+body[data-page='technical'] .chips .pill {
+  font-size: var(--fs-1);
+}
+
+/* reference links out to the charting and calendar sites */
+.ref-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  margin: var(--s-2) 0 0;
+}
+.ref-links .ext {
+  color: var(--accent);
+  text-decoration: none;
+  border-bottom: 1px dotted var(--accent);
+}
+.ref-links .ext:hover {
+  border-bottom-style: solid;
+}
+
+.ref-links .ext:focus-visible {
+  border-radius: var(--r-1);
+}

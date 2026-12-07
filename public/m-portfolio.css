@@ -1,0 +1,21 @@
+/* m-portfolio.css — the virtual paper portfolio. */
+
+body[data-page='portfolio'] .notice:first-child {
+  border-left-color: var(--warn);
+  color: var(--warn);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+body[data-page='portfolio'] .chart.line {
+  height: 240px;
+}
+
+body[data-page='portfolio'] td.num {
+  font-variant-numeric: tabular-nums;
+}
+
+body[data-page='portfolio'] .table-wrap {
+  max-height: 30rem;
+  overflow-y: auto;
+}

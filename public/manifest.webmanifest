@@ -1,0 +1,31 @@
+{
+  "name": "MarketMind AI — forex research",
+  "short_name": "MarketMind",
+  "description": "Research-only forex market intelligence: signals, backtests and a virtual portfolio. No live orders.",
+  "id": "/overview",
+  "start_url": "/overview",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0f16",
+  "theme_color": "#0b0f16",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    { "name": "Research signals", "url": "/signals" },
+    { "name": "Live market", "url": "/market" },
+    { "name": "System monitoring", "url": "/system" }
+  ]
+}

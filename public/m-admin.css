@@ -1,0 +1,47 @@
+/* m-admin.css — alerts, reports, providers, system monitoring and settings. */
+
+body[data-page='alerts'] .card.rule,
+body[data-page='providers'] .card.credential,
+body[data-page='settings'] .card.setting {
+  border-left: 3px solid var(--line);
+}
+
+body[data-page='alerts'] .card.rule:has(.p-enabled) {
+  border-left-color: var(--up);
+}
+
+body[data-page='providers'] .card.credential:has(.p-missing) {
+  border-left-color: var(--warn);
+}
+
+body[data-page='providers'] .card.credential:has(.p-set) {
+  border-left-color: var(--up);
+}
+
+body[data-page='settings'] textarea {
+  min-height: 12rem;
+}
+
+/* #fff on purpose: the report document inside is light-only, whatever the dashboard theme is. */
+body[data-page='reports'] .report-frame {
+  width: 100%;
+  height: 40rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+}
+
+body[data-page='system'] .table-wrap {
+  max-height: 28rem;
+  overflow-y: auto;
+}
+
+body[data-page='system'] td:last-child,
+body[data-page='settings'] td:last-child {
+  white-space: normal;
+}
+
+/* A credential input must never be wide enough to tempt a paste of the whole file. */
+body[data-page='providers'] form.inline input[type='password'] {
+  min-width: 12rem;
+}

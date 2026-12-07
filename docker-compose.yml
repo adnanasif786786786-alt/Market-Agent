@@ -1,0 +1,80 @@
+# MarketMind AI — full stack. Start: docker compose up -d --build   (HTTPS proxy: add --profile proxy)
+x-app: &app
+  build: .
+  image: marketmind-ai:latest
+  env_file: .env
+  restart: unless-stopped
+  depends_on:
+    db: { condition: service_healthy }
+    redis: { condition: service_healthy }
+  logging:
+    driver: json-file
+    options: { max-size: "20m", max-file: "5" }
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-marketmind}
+      POSTGRES_USER: ${POSTGRES_USER:-marketmind}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes: [ "pgdata:/var/lib/postgresql/data", "./backups:/backups" ]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-marketmind} -d $${POSTGRES_DB:-marketmind}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes: [ "redisdata:/data" ]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  migrate:
+    <<: *app
+    restart: "no"
+    command: ["migrate"]
+
+  api:
+    <<: *app
+    command: ["api"]
+    environment: { ROLE: api }
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    ports: [ "127.0.0.1:8000:8000" ]   # exposed publicly only through the HTTPS proxy
+
+  worker:
+    <<: *app
+    command: ["worker"]
+    environment: { ROLE: worker }
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  beat:
+    <<: *app
+    command: ["beat"]
+    environment: { ROLE: beat }
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  nginx:
+    image: nginx:1.27-alpine
+    profiles: ["proxy"]
+    restart: unless-stopped
+    depends_on: [ api ]
+    ports: [ "80:80", "443:443" ]
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./nginx/certs:/etc/nginx/certs:ro
+      - ./nginx/acme:/var/www/acme:ro
+
+volumes:
+  pgdata:
+  redisdata:

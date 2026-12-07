@@ -1,0 +1,31 @@
+# Copy to .dev.vars for local development. These are the same names as the deployed secrets
+# (`wrangler secret put <NAME>`); .dev.vars is never deployed and never committed.
+
+# 32 random bytes, base64. Encrypts provider credentials stored in D1 (AES-GCM).
+#   node -e "console.log(Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64'))"
+MARKETMIND_SECRETS_KEY = ""
+
+# The first administrator is created on first request while the users table is empty.
+ADMIN_EMAIL = ""
+ADMIN_INITIAL_PASSWORD = ""
+
+# Market data, calendar, email and (optional) AI providers.
+TWELVEDATA_API_KEY = ""
+OANDA_API_TOKEN = ""
+OANDA_ACCOUNT_ID = ""
+TRADINGECONOMICS_API_KEY = ""
+FMP_API_KEY = ""
+SMTP_USERNAME = ""
+SMTP_PASSWORD = ""
+ALERT_RECIPIENTS = ""
+OPENAI_API_KEY = ""
+ANTHROPIC_API_KEY = ""
+
+# Optional: Cloudflare Turnstile on the sign-in form. Both halves are needed to turn it on.
+# TURNSTILE_SITE_KEY = "1x00000000000000000000AA"
+# TURNSTILE_SECRET_KEY = "1x0000000000000000000000000000000AA"
+
+# Optional: Google sign-in. A Firebase project id, a Google OAuth client id, or both. The address
+# must already belong to an enabled MarketMind user; there is no self-registration.
+# FIREBASE_PROJECT_ID = "your-firebase-project"
+# GOOGLE_CLIENT_ID = "xxxx.apps.googleusercontent.com"

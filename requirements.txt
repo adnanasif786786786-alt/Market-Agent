@@ -1,0 +1,17 @@
+# Runtime
+fastapi>=0.115,<1
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+email-validator>=2.1
+pydantic>=2.7,<3
+SQLAlchemy>=2.0.30,<2.1
+psycopg2-binary>=2.9.9
+alembic>=1.13
+celery[redis]>=5.4,<6
+redis>=5.0
+requests>=2.32
+pandas>=2.2
+numpy>=1.26
+lxml>=5.2
+Jinja2>=3.1
+cryptography>=42

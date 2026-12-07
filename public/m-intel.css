@@ -1,0 +1,26 @@
+/* m-intel.css — news intelligence and the economic calendar. */
+
+body[data-page='news'] .feed li {
+  padding: var(--s-4) 0;
+}
+
+body[data-page='news'] .feed .headline {
+  font-size: var(--fs-3);
+}
+
+body[data-page='news'] .reading {
+  padding: var(--s-3);
+  background: var(--bg-2);
+  border-left: 2px solid var(--info);
+  border-radius: var(--r-2);
+}
+
+body[data-page='calendar'] .table-wrap {
+  max-height: 34rem;
+  overflow-y: auto;
+}
+
+/* An event still to come is emphasised over one already published. */
+body[data-page='calendar'] .card:first-of-type td:first-child {
+  font-weight: 600;
+}

@@ -1,0 +1,13 @@
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+backups/
+nginx/certs/
+nginx/acme/
+
+# Cloudflare Workers
+.dev.vars
+.wrangler/
+node_modules/
+public/fonts/

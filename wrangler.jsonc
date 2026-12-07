@@ -1,0 +1,100 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "marketmind",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+
+  "observability": { "enabled": true },
+
+  // Backtests and walk-forward validation are CPU-bound. A paid plan can raise the per-invocation
+  // CPU budget; the Free plan rejects the field entirely, so it stays commented out here.
+  // "limits": { "cpu_ms": 300000 },
+
+  // Server-rendered HTML comes from the Worker. Assets are only the static files in public/.
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "html_handling": "none",
+    "not_found_handling": "none",
+    "run_worker_first": ["/", "/api/*", "/health", "/ready"]
+  },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "marketmind-db",
+      "database_id": "b922fe5b-fa66-4577-83fb-ef41898924c0",
+      "migrations_dir": "migrations/d1"
+    }
+  ],
+
+  "queues": {
+    "producers": [{ "binding": "JOBS", "queue": "marketmind-jobs" }],
+    "consumers": [
+      {
+        "queue": "marketmind-jobs",
+        "max_batch_size": 5,
+        "max_batch_timeout": 5,
+        "max_retries": 3,
+        "max_concurrency": 4,
+        "dead_letter_queue": "marketmind-jobs-dlq"
+      }
+    ]
+  },
+
+  // Enable R2 in the Cloudflare dashboard, create the bucket, then uncomment to turn on
+  // nightly whole-database SQL dumps and per-scan backups (see docs/BACKUP.md).
+  // "r2_buckets": [{ "binding": "BACKUPS", "bucket_name": "marketmind-backups" }],
+
+  // One cron: a minute tick. It claims every job that is due from job_schedules and puts it on the
+  // queue, so the hourly and nightly work (housekeeping, the portfolio mark, the reports, the backup)
+  // are ordinary job rows rather than extra schedules. The Workers Free plan allows five cron
+  // triggers per account, and the rest of this account's are already in use; a paid plan can add
+  // "0 * * * *" and "20 2 * * *" back, which the Worker already handles.
+  "triggers": {
+    "crons": [
+      "* * * * *"
+    ]
+  },
+
+  "unsafe": {
+    "bindings": [
+      {
+        "name": "LOGIN_RL",
+        "type": "ratelimit",
+        "namespace_id": "4101",
+        "simple": { "limit": 10, "period": 60 }
+      },
+      {
+        "name": "API_RL",
+        "type": "ratelimit",
+        "namespace_id": "4102",
+        "simple": { "limit": 120, "period": 60 }
+      }
+    ]
+  },
+
+  "vars": {
+    "ENVIRONMENT": "production",
+    "APP_BASE_URL": "https://marketmind.adnanasif786786786.workers.dev",
+    "COOKIE_SECURE": "true",
+    "SESSION_HOURS": "12",
+    "DISPLAY_TIMEZONE": "UTC",
+    "MARKET_DATA_PROVIDER": "twelvedata",
+    "TWELVEDATA_PRICE_MODE": "unknown",
+    "OANDA_ENV": "practice",
+    // The ForexFactory weekly feed needs no API key; "tradingeconomics" or "fmp" add actuals.
+    "CALENDAR_PROVIDER": "forexfactory",
+    "FMP_BASE_URL": "https://financialmodelingprep.com/stable",
+    "EMAIL_BACKEND": "smtp",
+    "SMTP_HOST": "smtp.gmail.com",
+    "SMTP_PORT": "587",
+    "MAX_EMAILS_PER_HOUR": "12",
+    "AI_PROVIDER": "none",
+    "OPENAI_BASE_URL": "https://api.openai.com/v1",
+    "OPENAI_MODEL": "gpt-4o-mini",
+    "ANTHROPIC_MODEL": "claude-sonnet-4-5",
+    "HISTORY_DAYS": "730"
+  }
+}

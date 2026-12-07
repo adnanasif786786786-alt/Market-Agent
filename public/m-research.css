@@ -1,0 +1,31 @@
+/* m-research.css — strategy library, research ranking and backtests. */
+
+body[data-page='strategies'] .card.strategy,
+body[data-page='research'] .card.research {
+  border-left: 3px solid var(--line);
+}
+
+body[data-page='strategies'] .card.strategy:has(.p-enabled) {
+  border-left-color: var(--up);
+}
+
+body[data-page='research'] .card.research:has(.p-bullish) {
+  border-left-color: var(--up);
+}
+
+body[data-page='research'] .card.research:has(.p-bearish) {
+  border-left-color: var(--down);
+}
+
+body[data-page='backtests'] .chart.line {
+  height: 260px;
+}
+
+body[data-page='backtests'] .table-wrap {
+  max-height: 36rem;
+  overflow-y: auto;
+}
+
+body[data-page='strategies'] .card.strategy p {
+  max-width: 80ch;
+}

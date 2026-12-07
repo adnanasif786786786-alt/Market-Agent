@@ -1,0 +1,42 @@
+/* m-overview.css — the dashboard: dense stat row, then paired cards. */
+
+body[data-page='overview'] .card.stat .muted .pill {
+  margin-right: var(--s-1);
+}
+
+body[data-page='overview'] td,
+body[data-page='overview'] th {
+  padding-top: var(--s-1);
+  padding-bottom: var(--s-1);
+}
+
+/* Stacked rows need room to be tapped; the tight desktop rhythm would cramp them. */
+@media (max-width: 720px) {
+  body[data-page='overview'] td {
+    padding-top: var(--s-2);
+    padding-bottom: var(--s-2);
+  }
+}
+
+/* The signal card leads the page, so it gets the accent edge. */
+body[data-page='overview'] .main > .card:first-of-type {
+  border-left: 3px solid var(--accent);
+}
+
+/*
+ * The focus panel is the answer to the page's first question, so it carries a little more weight
+ * than the cards below it: a tinted edge from the accent already in the palette, the lifted
+ * shadow, and a larger value column. No new colour is introduced.
+ */
+body[data-page='overview'] .card.focus {
+  border-color: color-mix(in srgb, var(--accent) 30%, var(--glass-border));
+  box-shadow: var(--shadow-lift);
+}
+
+body[data-page='overview'] .card.focus .kv-v {
+  font-size: var(--fs-2);
+}
+
+body[data-page='overview'] .card.focus .kv-v .pill {
+  font-size: var(--fs-1);
+}

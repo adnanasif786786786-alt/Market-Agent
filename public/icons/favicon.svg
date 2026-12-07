@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="MarketMind AI">
+  <rect width="512" height="512" rx="104" fill="#0b0f16"/>
+  <rect x="26" y="26" width="460" height="460" rx="82" fill="none" stroke="#243049" stroke-width="8"/>
+  <!-- a rising candlestick series: the product is market research, not trading -->
+  <g stroke-linecap="round" stroke-width="22" fill="none">
+    <g stroke="#2fbf71">
+      <path d="M140 372V196"/>
+      <path d="M228 330V140"/>
+    </g>
+    <g stroke="#5b8dff">
+      <path d="M316 300V120"/>
+      <path d="M404 258V96"/>
+    </g>
+  </g>
+  <path d="M96 416h320" stroke="#243049" stroke-width="14" stroke-linecap="round"/>
+</svg>

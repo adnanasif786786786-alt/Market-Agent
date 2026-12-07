@@ -1,0 +1,506 @@
+/*
+ * app.css — the application shell: sidebar, top bar, banner, toast, sign-in page.
+ *
+ * Page-specific rules live in the m-<area>.css files; this file is only the frame around them.
+ */
+
+body.app {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ------------------------------------------------------------------ sidebar */
+
+.nav {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: var(--nav-w);
+  display: flex;
+  flex-direction: column;
+  padding: var(--s-4) var(--s-3);
+  background-color: var(--glass-bg-2);
+  background-image: var(--glass-sheen);
+  -webkit-backdrop-filter: blur(var(--blur-strong)) saturate(var(--sat));
+  backdrop-filter: blur(var(--blur-strong)) saturate(var(--sat));
+  border-right: 1px solid var(--glass-border);
+  overflow-y: auto;
+  z-index: 20;
+}
+
+.brand {
+  padding: 0 var(--s-2) var(--s-4);
+  font-size: var(--fs-4);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.brand span {
+  color: var(--accent);
+}
+
+.brand.big {
+  font-size: var(--fs-6);
+  padding-bottom: var(--s-2);
+}
+
+.nav-links {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1 1 auto;
+}
+
+.nav-link {
+  display: flex;
+  gap: var(--s-3);
+  align-items: center;
+  padding: 7px var(--s-3);
+  border-radius: var(--r-1);
+  color: var(--ink-2);
+  font-size: var(--fs-1);
+  border-left: 2px solid transparent;
+}
+
+.nav-link:hover {
+  background: var(--glass-bg-2);
+  color: var(--ink);
+  /* Sideways, towards the content it opens: a vertical lift in a vertical list reads as a wobble. */
+  transform: translateX(2px);
+  text-decoration: none;
+}
+
+.nav-link.active {
+  background: var(--glass-bg-2);
+  border-left-color: var(--accent);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.nav-link .icon {
+  color: var(--ink-3);
+}
+
+.nav-link.active .icon {
+  color: var(--accent);
+}
+
+.nav-foot {
+  padding: var(--s-3) var(--s-2) 0;
+  border-top: 1px solid var(--line-soft);
+  margin-top: var(--s-3);
+}
+
+.nav-foot .muted {
+  overflow-wrap: anywhere;
+  margin-bottom: var(--s-2);
+}
+
+/* ------------------------------------------------------------------ main column */
+
+.main-wrap {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin-left: var(--nav-w);
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  display: flex;
+  gap: var(--s-4);
+  align-items: center;
+  padding: var(--s-3) var(--s-5);
+  background-color: var(--glass-bg-2);
+  background-image: var(--glass-sheen);
+  -webkit-backdrop-filter: blur(var(--blur-strong)) saturate(var(--sat));
+  backdrop-filter: blur(var(--blur-strong)) saturate(var(--sat));
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.page-title {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.page-title h1 {
+  margin: 0;
+}
+
+.top-right {
+  display: flex;
+  gap: var(--s-3);
+  align-items: center;
+}
+
+.tz {
+  margin: 0;
+}
+
+.tz select {
+  width: auto;
+  margin-top: 0;
+  font-size: var(--fs-0);
+}
+
+.menu-btn {
+  display: none;
+}
+
+.banner {
+  margin: 0;
+  padding: var(--s-1) var(--s-5);
+  background: rgba(243, 176, 62, 0.1);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--sat));
+  backdrop-filter: blur(var(--blur)) saturate(var(--sat));
+  border-bottom: 1px solid rgba(243, 176, 62, 0.3);
+  color: var(--warn);
+  font-size: var(--fs-0);
+  text-align: center;
+}
+
+.main {
+  flex: 1 1 auto;
+  padding: var(--s-5);
+  min-width: 0;
+}
+
+.foot {
+  padding: var(--s-4) var(--s-5) var(--s-5);
+  border-top: 1px solid var(--line-soft);
+}
+
+/* ------------------------------------------------------------------ toast */
+
+@keyframes mm-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/*
+ * app.js rewrites this element's whole class attribute to show and hide it, so the styling has to
+ * live on .toast and .toast.hidden alone. That also gives the entrance for free: removing .hidden
+ * restarts the animation, with no change to the script.
+ */
+.toast {
+  position: fixed;
+  right: var(--s-5);
+  bottom: var(--s-5);
+  z-index: 50;
+  max-width: 28rem;
+  padding: var(--s-3) var(--s-4);
+  background-color: var(--glass-bg-2);
+  background-image: var(--glass-sheen);
+  -webkit-backdrop-filter: blur(var(--blur-strong)) saturate(var(--sat));
+  backdrop-filter: blur(var(--blur-strong)) saturate(var(--sat));
+  border: 1px solid var(--glass-border);
+  border-left: 3px solid var(--accent);
+  border-radius: var(--r-glass);
+  box-shadow: var(--shadow-lift);
+  font-size: var(--fs-1);
+  animation: mm-toast-in var(--dur-3) var(--ease) both;
+}
+
+.toast.err {
+  border-left-color: var(--down);
+  color: var(--ink);
+}
+
+.toast.ok {
+  border-left-color: var(--up);
+}
+
+/* ------------------------------------------------------------------ feeds */
+
+.feed {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.feed li {
+  padding: var(--s-3) 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.feed li:last-child {
+  border-bottom: 0;
+}
+
+.feed a,
+.feed .headline {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.feed a:hover {
+  color: var(--accent);
+}
+
+.feed li {
+  transition: background-color var(--dur-1) var(--ease);
+}
+
+.feed .summary,
+.feed .reading {
+  margin: var(--s-1) 0 0;
+  font-size: var(--fs-1);
+  color: var(--ink-2);
+}
+
+.feed.wide li {
+  max-width: 72ch;
+}
+
+.explain {
+  max-width: 78ch;
+  font-size: var(--fs-3);
+}
+
+/* ------------------------------------------------------------------ charts */
+
+.chart-wrap {
+  width: 100%;
+  overflow: hidden;
+}
+
+.chart {
+  width: 100%;
+  height: 340px;
+  display: block;
+}
+
+.chart.line {
+  height: 200px;
+}
+
+.chart .grid-line {
+  stroke: var(--line-soft);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.chart .axis {
+  fill: var(--ink-2);
+  font-family: var(--mono);
+  font-size: 11px;
+}
+
+.chart .candle.up {
+  fill: var(--up);
+  stroke: var(--up);
+}
+
+.chart .candle.down {
+  fill: var(--down);
+  stroke: var(--down);
+}
+
+.chart .wick {
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.chart .overlay,
+.chart .series {
+  fill: none;
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.chart .series {
+  stroke: var(--accent);
+}
+
+.chart .overlay.o1 {
+  stroke: #5b8dff;
+}
+.chart .overlay.o2 {
+  stroke: #c88bff;
+}
+.chart .overlay.o3 {
+  stroke: #f3b03e;
+}
+.chart .overlay.o4 {
+  stroke: #8c97ad;
+  stroke-dasharray: 4 3;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  padding-top: var(--s-2);
+  font-size: var(--fs-0);
+  color: var(--ink-2);
+}
+
+.legend .lg::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 2px;
+  margin-right: 6px;
+  vertical-align: 0.2em;
+  background: currentColor;
+}
+
+.legend .o1 {
+  color: #5b8dff;
+}
+.legend .o2 {
+  color: #c88bff;
+}
+.legend .o3 {
+  color: #f3b03e;
+}
+.legend .o4 {
+  color: #8c97ad;
+}
+
+/* ------------------------------------------------------------------ sign-in */
+
+/* The mesh on `body` already paints the backdrop, so sign-in and the app share one background. */
+.login-body {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: var(--s-5);
+}
+
+.login {
+  width: 100%;
+  max-width: 24rem;
+}
+
+.login-card {
+  padding: var(--s-5);
+  background-color: var(--glass-bg-2);
+  background-image: var(--glass-sheen);
+  -webkit-backdrop-filter: blur(var(--blur-strong)) saturate(var(--sat));
+  backdrop-filter: blur(var(--blur-strong)) saturate(var(--sat));
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-glass);
+  box-shadow: var(--shadow-lift);
+  animation: mm-rise var(--dur-3) var(--ease) both;
+}
+
+.login-card label {
+  margin-bottom: var(--s-3);
+}
+
+.login-card .btn {
+  width: 100%;
+  justify-content: center;
+}
+
+.login-note {
+  margin-top: var(--s-4);
+  text-align: center;
+}
+
+/* ------------------------------------------------------------------ narrow screens */
+
+@media (max-width: 900px) {
+  .nav {
+    transform: translateX(-100%);
+    transition: transform var(--dur-2) var(--ease);
+    box-shadow: var(--shadow-lift);
+  }
+
+  body.app.nav-open .nav {
+    transform: translateX(0);
+  }
+
+  /*
+   * The drawer's backdrop, as a pseudo-element of the main column: no markup is added, and clicks on
+   * it land on .main-wrap, which is outside #nav, so the handler app.js already has closes the
+   * drawer. Between the top bar (15) and the drawer itself (20).
+   */
+  body.app.nav-open .main-wrap::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 18;
+    background: var(--scrim);
+    -webkit-backdrop-filter: blur(var(--blur-scrim));
+    backdrop-filter: blur(var(--blur-scrim));
+    animation: mm-fade var(--dur-2) var(--ease) both;
+  }
+
+  .main-wrap {
+    margin-left: 0;
+  }
+
+  .menu-btn {
+    display: inline-flex;
+  }
+
+  .topbar,
+  .main,
+  .banner,
+  .foot {
+    padding-left: var(--s-4);
+    padding-right: var(--s-4);
+  }
+}
+
+@keyframes mm-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Surfaces fall back to the solid colours this app shipped with where blur is unavailable. */
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .nav,
+  .topbar,
+  .toast,
+  .login-card {
+    background-color: var(--bg-2);
+    background-image: none;
+    border-color: var(--line);
+  }
+
+  body.app.nav-open .main-wrap::before {
+    background: rgba(4, 7, 12, 0.72);
+  }
+}
+
+/* ---- optional sign-in widgets (Turnstile, Google) ---------------------- */
+.login-card .cf-turnstile {
+  display: flex;
+  justify-content: center;
+  min-height: 65px;
+}
+.login-card .or-divider {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  color: var(--ink-2);
+  font-size: var(--fs-1);
+  margin: var(--s-1) 0;
+}
+.login-card .or-divider::before,
+.login-card .or-divider::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--glass-border);
+}
+.login-card .g_id_signin {
+  display: flex;
+  justify-content: center;
+}

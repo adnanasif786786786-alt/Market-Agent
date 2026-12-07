@@ -1,0 +1,1056 @@
+/*
+ * bp.css — blueprint: design tokens and the plain element styles every page shares.
+ *
+ * No framework and no build step: this file is served as it is. The CSP forbids inline styles, so
+ * everything visual lives here or in app.css / m-<area>.css, keyed off classes and data attributes.
+ */
+
+:root {
+  color-scheme: dark light;
+
+  /* ink and surfaces (dark is the default; the light overrides are at the end of the file) */
+  --bg: #0b0f16;
+  --bg-2: #111722;
+  --surface: #151d2b;
+  --surface-2: #1b2435;
+  --line: #243049;
+  --line-soft: #1b2436;
+  --ink: #e8edf7;
+  --ink-2: #aab6cc;
+  --ink-3: #7c8aa5;
+
+  /* accents */
+  --accent: #5b8dff;
+  --accent-ink: #0a1020;
+  --up: #2fbf71;
+  --down: #f2555a;
+  --flat: #8c97ad;
+  --warn: #f3b03e;
+  --info: #58b6e8;
+
+  /* typography */
+  --font: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', 'Cascadia Mono', monospace;
+  --fs-0: 0.75rem;
+  --fs-1: 0.8125rem;
+  --fs-2: 0.875rem;
+  --fs-3: 1rem;
+  --fs-4: 1.125rem;
+  --fs-5: 1.375rem;
+  --fs-6: 1.75rem;
+
+  /* space and shape */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --r-1: 6px;
+  --r-2: 10px;
+  --r-3: 14px;
+  --nav-w: 248px;
+
+  /* depth: tinted with the background hue rather than pure black, and layered */
+  --shadow: 0 1px 2px rgba(5, 8, 14, 0.24), 0 8px 24px rgba(5, 8, 14, 0.28);
+  --shadow-lift: 0 2px 4px rgba(5, 8, 14, 0.22), 0 14px 34px rgba(5, 8, 14, 0.34);
+
+  /*
+   * Glass. The tint is a light veil over whatever the page background puts behind it, which is why
+   * the body carries a gradient mesh: without something to refract, a frosted surface reads as a
+   * flat panel. One radius (--r-glass) is shared by every glass surface; small controls keep --r-1.
+   */
+  --glass-bg: rgba(255, 255, 255, 0.055);
+  --glass-bg-2: rgba(255, 255, 255, 0.085);
+  --glass-border: rgba(255, 255, 255, 0.12);
+  --glass-border-up: rgba(255, 255, 255, 0.2);
+  --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0) 40%);
+  --blur: 16px;
+  --blur-strong: 20px;
+  --blur-scrim: 8px;
+  --sat: 160%;
+  --r-glass: var(--r-3);
+  --scrim: rgba(4, 7, 12, 0.46);
+
+  /* the background mesh, built only from accents already in this palette */
+  --mesh-1: color-mix(in srgb, var(--accent) 14%, transparent);
+  --mesh-2: color-mix(in srgb, var(--info) 11%, transparent);
+  --mesh-3: color-mix(in srgb, var(--up) 8%, transparent);
+
+  /* motion: micro-interactions at --dur-1, surface changes at --dur-2, entrances at --dur-3 */
+  --dur-1: 150ms;
+  --dur-2: 220ms;
+  --dur-3: 320ms;
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --stagger: 45ms;
+  --lift: -2px;
+  --press: 0.98;
+
+  /* a focus halo that stays visible on a translucent surface, where a hairline outline does not */
+  --focus-ring: 0 0 0 4px color-mix(in srgb, var(--accent) 28%, transparent);
+
+  /* one size for every stat value, instead of the same override repeated per page */
+  --fs-stat: var(--fs-5);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--bg);
+  /*
+   * Three soft blobs, fixed so they behave like a backdrop rather than a long painted page. They are
+   * background layers on the body itself: no extra element, nothing in the layout, nothing that can
+   * intercept a pointer, and no stacking context to reason about.
+   */
+  background-image:
+    radial-gradient(60rem 40rem at 12% -10%, var(--mesh-1), transparent 70%),
+    radial-gradient(50rem 36rem at 100% 2%, var(--mesh-2), transparent 72%),
+    radial-gradient(44rem 30rem at 50% 108%, var(--mesh-3), transparent 70%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--fs-2);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* On a phone a fixed, three-layer backdrop is the expensive part of every scroll: one layer, scrolling. */
+@media (max-width: 900px) {
+  :root {
+    /* A smaller blur radius is cheaper per composited pixel, and at phone scale it reads the same. */
+    --blur: 10px;
+    --blur-strong: 12px;
+    --blur-scrim: 6px;
+  }
+
+  body {
+    background-image: radial-gradient(40rem 30rem at 50% -12%, var(--mesh-1), transparent 70%);
+    background-attachment: scroll;
+  }
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0 0 var(--s-2);
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+h1 {
+  font-size: var(--fs-5);
+}
+h2 {
+  font-size: var(--fs-4);
+}
+h3 {
+  font-size: var(--fs-3);
+}
+
+p {
+  margin: 0 0 var(--s-3);
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+a:hover,
+a:focus-visible {
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+a,
+.btn,
+.nav-link,
+input,
+select,
+textarea {
+  transition:
+    background-color var(--dur-1) var(--ease),
+    border-color var(--dur-1) var(--ease),
+    box-shadow var(--dur-1) var(--ease),
+    color var(--dur-1) var(--ease),
+    transform var(--dur-1) var(--ease);
+}
+
+code,
+pre,
+.num,
+.mono,
+time {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+pre {
+  margin: 0;
+  padding: var(--s-3);
+  overflow: auto;
+  max-height: 24rem;
+  background: var(--bg-2);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-1);
+  font-size: var(--fs-0);
+}
+
+hr {
+  height: 1px;
+  margin: var(--s-4) 0;
+  border: 0;
+  background: var(--line);
+}
+
+/* ------------------------------------------------------------------ helpers */
+
+.muted {
+  color: var(--ink-2);
+}
+
+.small {
+  font-size: var(--fs-0);
+}
+
+.up {
+  color: var(--up);
+}
+.down {
+  color: var(--down);
+}
+.flat {
+  color: var(--flat);
+}
+.warn {
+  color: var(--warn);
+}
+
+.hidden {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  align-items: center;
+  margin-bottom: var(--s-3);
+}
+
+.grid {
+  display: grid;
+  gap: var(--s-4);
+  margin-bottom: var(--s-4);
+}
+
+.grid.g2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.grid.g3 {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.grid.g4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 1100px) {
+  .grid.g3,
+  .grid.g4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .grid.g2,
+  .grid.g3,
+  .grid.g4 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ------------------------------------------------------------------ icons */
+
+.icon {
+  width: 1.05em;
+  height: 1.05em;
+  flex: 0 0 auto;
+  vertical-align: -0.17em;
+  color: currentColor;
+}
+
+/* ------------------------------------------------------------------ cards */
+
+/*
+ * Every frosted surface in the app, in one place. Kept to a single blurred layer per surface: a
+ * card never sits inside another card, and the only stack is page chrome (nav or top bar) plus one
+ * card, which is two composited layers at most.
+ */
+.card,
+.filter,
+.nav-form {
+  background-color: var(--glass-bg);
+  background-image: var(--glass-sheen);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--r-glass);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--sat));
+  backdrop-filter: blur(var(--blur)) saturate(var(--sat));
+  box-shadow: var(--shadow);
+}
+
+.card {
+  padding: var(--s-4);
+  min-width: 0;
+  margin-bottom: var(--s-4);
+  transition:
+    border-color var(--dur-2) var(--ease),
+    box-shadow var(--dur-2) var(--ease),
+    transform var(--dur-2) var(--ease);
+}
+
+/*
+ * A card is read, not clicked, so hovering one brightens its edge instead of lifting it — a tall
+ * card that jumps under the cursor reads as a button it is not. The small stat tiles do lift.
+ */
+.card:hover {
+  border-color: var(--glass-border-up);
+  box-shadow: var(--shadow-lift);
+}
+
+.grid .card {
+  margin-bottom: 0;
+}
+
+.card > h3 {
+  display: flex;
+  gap: var(--s-3);
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: var(--s-3);
+  padding-bottom: var(--s-2);
+  /* --line-soft all but disappears against a translucent card; the glass border does not. */
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.card.stat {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-1);
+}
+
+.card.stat .l {
+  color: var(--ink-2);
+  font-size: var(--fs-0);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.card.stat .v {
+  font-family: var(--mono);
+  font-size: var(--fs-stat);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.card.stat:hover {
+  transform: translateY(var(--lift));
+}
+
+.empty {
+  padding: var(--s-4);
+  color: var(--ink-3);
+  background: var(--bg-2);
+  border: 1px dashed var(--line);
+  border-radius: var(--r-2);
+  font-size: var(--fs-1);
+}
+
+.notice {
+  padding: var(--s-3) var(--s-4);
+  margin: 0 0 var(--s-4);
+  background-color: var(--glass-bg-2);
+  background-image: var(--glass-sheen);
+  -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--sat));
+  backdrop-filter: blur(var(--blur)) saturate(var(--sat));
+  border: 1px solid var(--glass-border);
+  border-left: 3px solid var(--info);
+  border-radius: var(--r-2);
+  color: var(--ink-2);
+  font-size: var(--fs-1);
+}
+
+.notice.warn {
+  border-left-color: var(--warn);
+  color: var(--ink);
+}
+
+/* ------------------------------------------------------------------ tables */
+
+/*
+ * Solid on purpose. Several pages cap this at a height and scroll inside it, and a blurred surface
+ * wrapped around a scrolling subtree is the one place this style reliably costs frames.
+ */
+.table-wrap {
+  overflow-x: auto;
+  background: var(--bg-2);
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-2);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--fs-1);
+}
+
+th,
+td {
+  padding: var(--s-2) var(--s-3);
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 1px solid var(--line-soft);
+  vertical-align: top;
+}
+
+th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: var(--fs-0);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+td.num,
+th.num {
+  text-align: right;
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+}
+
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+tbody tr:hover td {
+  background: var(--surface-2);
+}
+
+/*
+ * Phones: a data table wider than the screen is a table nobody reads, because the sideways scroll
+ * hides whichever column you are not looking at — and on a touch screen that scroll fights the
+ * page's own. Under 720px every row becomes its own label/value card, using the data-label that the
+ * table() helper writes into each cell. The head is hidden (each cell now carries its own label),
+ * values wrap instead of running off, and the wrapper stops scrolling because nothing overflows.
+ * No markup, class or column API changes: the same table serves both layouts.
+ */
+@media (max-width: 720px) {
+  .table-wrap {
+    overflow-x: visible;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .table-wrap table,
+  .table-wrap tbody,
+  .table-wrap tr,
+  .table-wrap td {
+    display: block;
+    width: auto;
+  }
+
+  .table-wrap thead {
+    display: none;
+  }
+
+  .table-wrap tr {
+    margin-bottom: var(--s-3);
+    padding: 0 var(--s-3);
+    background: var(--bg-2);
+    border: 1px solid var(--line-soft);
+    border-radius: var(--r-2);
+  }
+
+  .table-wrap tr:last-child {
+    margin-bottom: 0;
+  }
+
+  .table-wrap td {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-3);
+    padding: var(--s-2) 0;
+    text-align: left;
+    white-space: normal;
+    /* A long unbroken value — a hash, a URL — would still escape the card without this. */
+    overflow-wrap: anywhere;
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .table-wrap td::before {
+    content: attr(data-label);
+    flex: 0 0 auto;
+    max-width: 45%;
+    color: var(--ink-2);
+    font-size: var(--fs-0);
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+
+  /* An empty cell would otherwise show as a label with nothing beside it. */
+  .table-wrap td:empty {
+    display: none;
+  }
+
+  .table-wrap tr td:last-child {
+    border-bottom: 0;
+  }
+
+  /* The row is a card now; tinting each cell on hover reads as a rendering fault. */
+  .table-wrap tbody tr:hover td {
+    background: transparent;
+  }
+}
+
+/* ------------------------------------------------------------------ pills */
+
+.pill {
+  display: inline-block;
+  padding: 2px var(--s-2);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-family: var(--mono);
+  font-size: var(--fs-0);
+  white-space: nowrap;
+}
+
+.pill.p-buy,
+.pill.p-bullish,
+.pill.p-long,
+.pill.p-ok,
+.pill.p-sent,
+.pill.p-yes,
+.pill.p-open,
+.pill.p-fresh,
+.pill.p-enabled,
+.pill.p-done,
+.pill.p-admin,
+.pill.p-database--encrypted-,
+.pill.p-secret-binding {
+  border-color: rgba(47, 191, 113, 0.45);
+  background: rgba(47, 191, 113, 0.14);
+  color: #7ae0a8;
+}
+
+.pill.p-sell,
+.pill.p-bearish,
+.pill.p-short,
+.pill.p-error,
+.pill.p-failed,
+.pill.p-no,
+.pill.p-closed,
+.pill.p-no_data,
+.pill.p-disabled,
+.pill.p-missing,
+.pill.p-contradicts {
+  border-color: rgba(242, 85, 90, 0.45);
+  background: rgba(242, 85, 90, 0.13);
+  color: #ff9196;
+}
+
+.pill.p-wait,
+.pill.p-degraded,
+.pill.p-stale,
+.pill.p-suppressed,
+.pill.p-queued,
+.pill.p-partial,
+.pill.p-rumor,
+.pill.p-caution,
+.pill.p-medium {
+  border-color: rgba(243, 176, 62, 0.45);
+  background: rgba(243, 176, 62, 0.13);
+  color: #ffce7a;
+}
+
+.pill.p-confirms,
+.pill.p-high,
+.pill.p-set,
+.pill.p-running,
+.pill.p-confirmed_announcement {
+  border-color: rgba(88, 182, 232, 0.45);
+  background: rgba(88, 182, 232, 0.13);
+  color: #92d4f5;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+}
+
+/* ------------------------------------------------------------------ key / value */
+
+.kv {
+  display: grid;
+  grid-template-columns: minmax(9rem, 14rem) minmax(0, 1fr);
+  gap: var(--s-1) var(--s-3);
+  margin-bottom: var(--s-3);
+  font-size: var(--fs-1);
+}
+
+.kv-k {
+  color: var(--ink-2);
+}
+
+.kv-v {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .kv {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .kv-v {
+    margin-bottom: var(--s-2);
+  }
+}
+
+.bullets {
+  margin: 0 0 var(--s-3);
+  padding-left: 1.1rem;
+  font-size: var(--fs-1);
+}
+
+.bullets li {
+  margin-bottom: var(--s-1);
+}
+
+.bullets.warn li {
+  color: #ffb9bc;
+}
+
+/* ------------------------------------------------------------------ forms */
+
+label {
+  display: block;
+  margin-bottom: var(--s-2);
+  color: var(--ink-2);
+  font-size: var(--fs-0);
+}
+
+label.wide {
+  grid-column: 1 / -1;
+}
+
+input,
+select,
+textarea,
+button {
+  font-family: inherit;
+  font-size: var(--fs-1);
+}
+
+/* Fields stay solid: a value and a placeholder have to be readable whatever drifts behind them. */
+input,
+select,
+textarea {
+  display: block;
+  width: 100%;
+  min-height: 36px;
+  margin-top: var(--s-1);
+  padding: var(--s-2) var(--s-3);
+  background: var(--bg-2);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--r-1);
+}
+
+select {
+  cursor: pointer;
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--ink-3);
+  opacity: 1;
+}
+
+input:hover:not(:disabled),
+select:hover:not(:disabled),
+textarea:hover:not(:disabled) {
+  border-color: var(--glass-border-up);
+}
+
+/* The outline from :focus-visible stays; this adds the halo that survives a translucent backdrop. */
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
+
+textarea {
+  font-family: var(--mono);
+  font-size: var(--fs-0);
+  resize: vertical;
+}
+
+input[type='file'] {
+  padding: var(--s-2);
+}
+
+input:disabled,
+select:disabled,
+textarea:disabled,
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--s-2) var(--s-3);
+  align-items: end;
+}
+
+.filter,
+.nav-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-3);
+  align-items: end;
+  margin-bottom: var(--s-4);
+  padding: var(--s-3) var(--s-4);
+}
+
+.filter label,
+.nav-form label {
+  margin-bottom: 0;
+}
+
+form.inline {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--s-2);
+  align-items: end;
+  margin: 0 var(--s-2) var(--s-2) 0;
+}
+
+form.inline input,
+form.inline select {
+  width: auto;
+  min-width: 8rem;
+  margin-top: 0;
+}
+
+.btn {
+  display: inline-flex;
+  gap: var(--s-1);
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: var(--s-2) var(--s-4);
+  background: var(--surface-2);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: var(--r-1);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: var(--line);
+  border-color: var(--glass-border-up);
+  box-shadow: var(--shadow);
+  transform: translateY(var(--lift));
+  text-decoration: none;
+}
+
+.btn:active {
+  transform: scale(var(--press));
+  box-shadow: none;
+}
+
+.btn:focus-visible {
+  box-shadow: var(--focus-ring);
+}
+
+.btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+  font-weight: 600;
+}
+
+.btn.primary:hover {
+  filter: brightness(1.08);
+}
+
+.btn.ghost {
+  background: transparent;
+}
+
+.btn.small {
+  min-height: 32px;
+  padding: var(--s-1) var(--s-3);
+  font-size: var(--fs-0);
+}
+
+/*
+ * A 44px control everywhere would inflate a deliberately dense data application on a desktop, so
+ * the floor is raised only where the pointer is a finger.
+ */
+@media (pointer: coarse) {
+  .btn,
+  .btn.small,
+  input,
+  select,
+  textarea {
+    min-height: 44px;
+  }
+}
+
+@keyframes mm-busy {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+/* The only loading state the app has: the server renders whole pages, so there is nothing to skeleton. */
+.btn[aria-busy='true'] {
+  opacity: 0.6;
+  pointer-events: none;
+  animation: mm-busy 1.2s var(--ease) infinite;
+}
+
+.err {
+  min-height: 1.2em;
+  margin: var(--s-2) 0 0;
+  color: #ff9196;
+  font-size: var(--fs-1);
+}
+
+/* ------------------------------------------------------------------ light scheme */
+
+/* ------------------------------------------------------------------ entrances */
+
+@keyframes mm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/*
+ * Each page is a fresh document from the server, so this runs on every navigation: it is kept short
+ * and the stagger is capped, because a staircase of eleven cards would read as a slow page, not a
+ * polished one. Only opacity and transform are animated, so nothing reflows.
+ */
+.main > * {
+  animation: mm-rise var(--dur-3) var(--ease) both;
+}
+
+.main > *:nth-child(2) {
+  animation-delay: calc(var(--stagger) * 1);
+}
+.main > *:nth-child(3) {
+  animation-delay: calc(var(--stagger) * 2);
+}
+.main > *:nth-child(4) {
+  animation-delay: calc(var(--stagger) * 3);
+}
+.main > *:nth-child(5) {
+  animation-delay: calc(var(--stagger) * 4);
+}
+.main > *:nth-child(6) {
+  animation-delay: calc(var(--stagger) * 5);
+}
+.main > *:nth-child(n + 7) {
+  animation-delay: calc(var(--stagger) * 6);
+}
+
+/* ------------------------------------------------------------------ no backdrop-filter */
+
+/*
+ * Without blur a low-alpha veil is just a tint over the page: these surfaces fall back to the solid
+ * colours the app used before, so nothing becomes unreadable.
+ */
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .card,
+  .filter,
+  .nav-form {
+    background-color: var(--surface);
+    background-image: none;
+    border-color: var(--line);
+  }
+
+  .notice {
+    background-color: var(--surface-2);
+    background-image: none;
+    border-color: var(--line);
+  }
+}
+
+/* ------------------------------------------------------------------ reduced motion */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .main > * {
+    animation: none !important;
+  }
+
+  /* Nothing may move: the hover lift and the press scale are the parts worth switching off. */
+  .btn:hover,
+  .btn:active,
+  .card.stat:hover,
+  .nav-link:hover {
+    transform: none !important;
+  }
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --bg: #f4f6fb;
+    --bg-2: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #eef1f8;
+    --line: #d7dded;
+    --line-soft: #e6eaf4;
+    --ink: #121826;
+    --ink-2: #4b5569;
+    --ink-3: #6b7589;
+    --accent: #2f62d8;
+    --accent-ink: #ffffff;
+    --up: #137c47;
+    --down: #c42a2f;
+    --warn: #96600a;
+    --info: #15668c;
+    --flat: #5c6577;
+    --shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 8px 24px rgba(16, 24, 40, 0.08);
+    --shadow-lift: 0 2px 6px rgba(16, 24, 40, 0.08), 0 14px 34px rgba(16, 24, 40, 0.12);
+
+    /*
+     * Deliberately a heavier veil than the dark theme's. Dark ink over a thin white film can land on
+     * top of a mesh blob, and 4.5:1 then depends on which blob it is; at this opacity the card is
+     * effectively white whatever sits behind it, and the frosting still shows at its edges.
+     */
+    --glass-bg: rgba(255, 255, 255, 0.58);
+    --glass-bg-2: rgba(255, 255, 255, 0.72);
+    --glass-border: rgba(16, 24, 40, 0.1);
+    --glass-border-up: rgba(16, 24, 40, 0.18);
+    --glass-sheen: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0) 46%);
+    --scrim: rgba(16, 24, 40, 0.34);
+    --mesh-1: color-mix(in srgb, var(--accent) 9%, transparent);
+    --mesh-2: color-mix(in srgb, var(--info) 7%, transparent);
+    --mesh-3: color-mix(in srgb, var(--up) 5%, transparent);
+  }
+
+  .pill.p-buy,
+  .pill.p-bullish,
+  .pill.p-long,
+  .pill.p-ok,
+  .pill.p-sent,
+  .pill.p-yes,
+  .pill.p-open,
+  .pill.p-fresh,
+  .pill.p-enabled,
+  .pill.p-done,
+  .pill.p-admin {
+    color: #0d6137;
+  }
+
+  .pill.p-sell,
+  .pill.p-bearish,
+  .pill.p-short,
+  .pill.p-error,
+  .pill.p-failed,
+  .pill.p-no,
+  .pill.p-closed,
+  .pill.p-no_data,
+  .pill.p-disabled,
+  .pill.p-missing,
+  .pill.p-contradicts {
+    color: #a81f24;
+  }
+
+  .pill.p-wait,
+  .pill.p-degraded,
+  .pill.p-stale,
+  .pill.p-suppressed,
+  .pill.p-queued,
+  .pill.p-partial,
+  .pill.p-rumor,
+  .pill.p-caution,
+  .pill.p-medium {
+    color: #7a4c05;
+  }
+
+  /*
+   * The blue pill group never got a light-mode colour, so #92d4f5 stayed on a near-white pill: 1.5:1.
+   * The three groups above it were already re-tinted this way; this one was simply missed.
+   */
+  .pill.p-confirms,
+  .pill.p-high,
+  .pill.p-set,
+  .pill.p-running,
+  .pill.p-confirmed_announcement {
+    color: #0f5a80;
+  }
+
+  .bullets.warn li {
+    color: #a81f24;
+  }
+
+  .err {
+    color: #a81f24;
+  }
+}
